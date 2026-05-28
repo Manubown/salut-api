@@ -1,0 +1,28 @@
+// Salut API data model. Today: the launch waitlist. Later phases add users,
+// auth, cocktails, events, groups and the ported product models.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// A person on the launch waitlist. `id` doubles as their position in line
+/// (autoincrement, starts at 1). No IP is stored — privacy by design.
+/// `confirmedAt` / `unsubscribedAt` exist for a future double opt-in flow
+/// (e.g. Resend) but are unused for now.
+model WaitlistSubscriber {
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  createdAt      DateTime  @default(now())
+  ref            String?
+  locale         String?
+  userAgent      String?
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+
+  @@map("waitlist_subscribers")
+}

@@ -1,0 +1,25 @@
+# Compiled output
+/dist
+/build
+
+# Node
+/node_modules
+npm-debug.log*
+yarn-error.log
+
+# Secrets / env (keep the example)
+.env
+.env.*
+!.env.example
+
+# Prisma local artifacts
+prisma/*.db
+prisma/*.db-journal
+
+# IDEs / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
