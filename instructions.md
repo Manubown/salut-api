@@ -60,13 +60,20 @@ See `.env.example`. `DATABASE_URL` (Postgres), `PORT` (3000), `CORS_ORIGINS`
 commit a real `.env` — only `.env.example`.
 
 ## Deploy (Coolify on Hetzner)
-1. Coolify app from this repo (Dockerfile application) **or** the compose resource.
+1. **Deploy as a Docker Compose resource** from this repo (recommended). The
+   compose brings up `api` + its own `postgres:17` and builds `DATABASE_URL`
+   from `POSTGRES_*`, so you only set a few env vars. A *Dockerfile application*
+   does **not** start the `database` service — pick that only if you point it at
+   a separately-provisioned (Coolify-managed) Postgres and set `DATABASE_URL`
+   yourself; otherwise the container crash-loops on `DATABASE_URL not found`.
 2. **Port 3000** — set Ports Exposes = 3000; route `api.salut.bown.at` to it.
 3. Health check: `GET /health` (a `HEALTHCHECK` is also baked into the image).
-4. Provide Postgres: the compose's `database` service, or a Coolify-managed
-   Postgres with `DATABASE_URL` pointed at it. Persist `/data/salut/postgres`.
-5. Set env: `DATABASE_URL`, `CORS_ORIGINS` (include `https://salut.bown.at`).
-6. Migrations apply automatically on container start.
+4. Set env: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` (compose builds
+   `DATABASE_URL` from them — keep the password URL-safe, no `@:/` chars), and
+   `CORS_ORIGINS` (include `https://salut.bown.at`). For a Dockerfile-app deploy,
+   set `DATABASE_URL` directly instead. Postgres data persists at
+   `/data/salut/postgres`.
+5. Migrations apply automatically on container start.
 
 ```bash
 docker build -t salut-api .
